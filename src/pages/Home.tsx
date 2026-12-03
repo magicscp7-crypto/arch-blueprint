@@ -114,10 +114,10 @@ export default function Home() {
       <section className="bp-card rounded-xl p-6 shadow-sm sm:p-7">
         <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-sky-700 dark:text-sky-400">
           <Layers className="h-4 w-4" />
-          <span>CKS221 / CSE341 · ARCH LAB PROGRESS</span>
+          <span>CKS221 / CSE341 · ARCHBLUEPRINT PROGRESS</span>
         </div>
         <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-bp-ink sm:text-3xl">
-          {lang === 'zh' ? '软件架构蓝图课程地图' : 'Byte-Sized Architecture Blueprint Map'}
+          {lang === 'zh' ? 'ArchBlueprint 软件架构课程地图' : 'ArchBlueprint Curriculum Map'}
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-bp-muted">
           {lang === 'zh'

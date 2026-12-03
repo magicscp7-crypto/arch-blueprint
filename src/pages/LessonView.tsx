@@ -20,7 +20,7 @@ import HorizontalStepper from '../components/lesson/HorizontalStepper';
 import QuizCard from '../components/lesson/QuizCard';
 
 /**
- * Arch Lab V2 双栏学习工作台：
+ * ArchBlueprint 双栏学习工作台：
  * - 左侧（~60%）：模块头 + 持久化 2.5D/2D 青金石蓝图舞台（或嵌入式沙盒）+ 底部水平步进条
  * - 右侧（~40%）：三向同步卡组（微课分镜卡 / 自适应规约与代码聚光灯 / 实时遥测卡）
  * - 支持 Sub-beat 顺滑推进、点击舞台热区联动、ArrowLeft/ArrowRight 翻页与自动续学记忆

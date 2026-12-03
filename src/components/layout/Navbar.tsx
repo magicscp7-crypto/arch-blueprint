@@ -103,7 +103,7 @@ export default function Navbar({ onOpenDrawer, onOpenSearch }: NavbarProps) {
               Arch
             </span>
             <span className="hidden rounded-md bg-sky-600 px-1.5 py-0.5 font-mono text-[11px] font-bold text-white dark:bg-sky-500 sm:inline">
-              Lab
+              Blueprint
             </span>
           </Link>
         </div>

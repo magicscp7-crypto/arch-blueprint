@@ -1,10 +1,10 @@
 @echo off
 setlocal
-title Arch Lab - Byte-Sized Architecture (CSE341)
+title ArchBlueprint (CSE341)
 pushd "%~dp0"
 
 echo ==================================================
-echo   Arch Lab - Byte-Sized Architecture (CSE341)
+echo   ArchBlueprint (CSE341)
 echo ==================================================
 echo.
 

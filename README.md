@@ -1,6 +1,6 @@
-# Byte-Sized Architecture
+# ArchBlueprint
 
-**Interactive micro-lessons for CKS221 / CSE341 — Software Architecture & Design** (School of Computer Sciences, USM). Learn software architecture one byte at a time: bite-sized concept cards, five live design sandboxes, knowledge-check quizzes with streak tracking, and one-click Anki flashcard export — all in a single static site that runs anywhere.
+**Interactive Cyanotype Blueprint learning studio for CKS221 / CSE341 — Software Architecture & Design** (School of Computer Sciences, USM). Explore software architecture through a split-screen 2.5D isometric + 2D CAD stage across all 38 lesson steps, five live engineering sandboxes, 3-way `EN / 双语 / 中` study mode, knowledge-check quizzes, exam cheatsheets, and one-click Anki flashcard export — all in a single static site that runs anywhere.
 
 ## ✨ Features
 

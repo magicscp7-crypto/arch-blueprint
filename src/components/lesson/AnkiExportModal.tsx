@@ -47,16 +47,16 @@ export default function AnkiExportModal({ open, onClose }: AnkiExportModalProps)
     const tsv = cards
       .map((card) => `${escapeTsvField(card.front)}\t${escapeTsvField(card.back)}\t${escapeTsvField(card.tag)}`)
       .join('\n');
-    download('byte-sized-architecture-anki.tsv', tsv, 'text/tab-separated-values;charset=utf-8');
+    download('arch-blueprint-anki.tsv', tsv, 'text/tab-separated-values;charset=utf-8');
   };
 
   const exportJson = () => {
     const json = JSON.stringify(
-      { deck: 'Byte-Sized Architecture', exportedAt: new Date().toISOString(), cards },
+      { deck: 'ArchBlueprint', exportedAt: new Date().toISOString(), cards },
       null,
       2,
     );
-    download('byte-sized-architecture-anki.json', json, 'application/json;charset=utf-8');
+    download('arch-blueprint-anki.json', json, 'application/json;charset=utf-8');
   };
 
   return (
