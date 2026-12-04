@@ -18,6 +18,15 @@ import AdaptiveInspectorCard from '../components/lesson/AdaptiveInspectorCard';
 import TelemetryCard from '../components/lesson/TelemetryCard';
 import HorizontalStepper from '../components/lesson/HorizontalStepper';
 import QuizCard from '../components/lesson/QuizCard';
+import StageExperimentBar from '../components/stage/experiments/StageExperimentBar';
+import {
+  EXPERIMENT_STEPS,
+  FOUR_PLUS_ONE_TICKETS,
+  INITIAL_EXPERIMENT_STATE,
+  UML_DYNAMIC_CHALLENGES,
+  type StageExperimentState,
+} from '../components/stage/experiments/types';
+import { playError, playPop, playSuccess } from '../utils/sound';
 
 /**
  * ArchBlueprint 双栏学习工作台：
@@ -28,7 +37,7 @@ import QuizCard from '../components/lesson/QuizCard';
 export default function LessonView() {
   const { moduleId, stepIndex } = useParams();
   const navigate = useNavigate();
-  const { progress, markStepComplete, setLastVisited } = useProgress();
+  const { progress, markStepComplete, setLastVisited, completeMission } = useProgress();
   const { lang } = useLanguage();
 
   const sortedModules = [...modules].sort((a, b) => a.order - b.order);
@@ -42,11 +51,13 @@ export default function LessonView() {
 
   const [beatIndex, setBeatIndex] = useState(0);
   const [quizSelectedId, setQuizSelectedId] = useState<string | null>(null);
+  const [expState, setExpState] = useState<StageExperimentState>(INITIAL_EXPERIMENT_STATE);
 
-  // 切换主步骤时重置分镜子步与测验高亮
+  // 切换主步骤时重置分镜子步、测验高亮与微实验状态
   useEffect(() => {
     setBeatIndex(0);
     setQuizSelectedId(null);
+    setExpState(INITIAL_EXPERIMENT_STATE);
     window.scrollTo({ top: 0 });
   }, [moduleId, stepPos]);
 
@@ -163,6 +174,100 @@ export default function LessonView() {
     if (correct) markStepComplete(module.id, step.id);
   };
 
+  const handleExperimentAction = useCallback(
+    (action: string, payload?: number) => {
+      if (action === 'blast-node' && payload !== undefined) {
+        const modeKey: 'tangled' | 'modular' = safeBeatIndex === 1 ? 'modular' : 'tangled';
+        if (modeKey === 'tangled') {
+          playError();
+        } else {
+          playPop();
+        }
+        setExpState((prev) => {
+          const tested = prev.blastTestedModes.includes(modeKey)
+            ? prev.blastTestedModes
+            : [...prev.blastTestedModes, modeKey];
+          if (tested.includes('tangled') && tested.includes('modular')) {
+            queueMicrotask(() => {
+              completeMission(
+                'exp:m1-why-important',
+                'complete',
+                30,
+                lang === 'zh' ? '完成变更爆炸对比实验' : 'Blast Radius Lab Complete',
+              );
+            });
+          }
+          return { ...prev, blastNodeIdx: payload, blastTestedModes: tested };
+        });
+        return;
+      }
+
+      if (action === 'dispatch-pick' && payload !== undefined) {
+        setExpState((prev) => {
+          const ticket = FOUR_PLUS_ONE_TICKETS[prev.dispatchIndex];
+          if (!ticket) return prev;
+          if (payload === ticket.targetBeat) {
+            playSuccess();
+            const nextIdx = prev.dispatchIndex + 1;
+            const finished = nextIdx >= FOUR_PLUS_ONE_TICKETS.length;
+            if (finished) {
+              queueMicrotask(() => {
+                completeMission(
+                  'exp:m1-four-plus-one',
+                  'complete',
+                  30,
+                  lang === 'zh' ? '4+1 工单派发全通关' : '4+1 View Dispatch Clear',
+                );
+              });
+            }
+            return {
+              ...prev,
+              dispatchIndex: finished ? prev.dispatchIndex : nextIdx,
+              dispatchFeedback: 'correct',
+              dispatchDone: finished,
+            };
+          }
+          playError();
+          return { ...prev, dispatchFeedback: 'wrong' };
+        });
+        return;
+      }
+
+      if (action === 'uml-pick' && payload !== undefined) {
+        setExpState((prev) => {
+          const item = UML_DYNAMIC_CHALLENGES[prev.umlChallengeIndex];
+          if (!item) return prev;
+          if (payload === item.targetIdx) {
+            playSuccess();
+            const nextIdx = prev.umlChallengeIndex + 1;
+            const finished = nextIdx >= UML_DYNAMIC_CHALLENGES.length;
+            if (finished) {
+              queueMicrotask(() => {
+                completeMission(
+                  'exp:m5-dynamic-notations',
+                  'complete',
+                  30,
+                  lang === 'zh' ? 'UML 行为图选型全通关' : 'UML Picker Challenge Clear',
+                );
+              });
+            }
+            return {
+              ...prev,
+              umlChallengeIndex: finished ? prev.umlChallengeIndex : nextIdx,
+              umlChallengeFeedback: 'correct',
+              umlChallengeDone: finished,
+            };
+          }
+          playError();
+          return { ...prev, umlChallengeFeedback: 'wrong' };
+        });
+      }
+    },
+    [safeBeatIndex, completeMission, lang],
+  );
+
+  const hasStageExperiment = EXPERIMENT_STEPS.has(step.id);
+
   return (
     <AppShell wide>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-5">
@@ -242,7 +347,20 @@ export default function LessonView() {
                   beatIndex={safeBeatIndex}
                   onSelectBeat={setBeatIndex}
                   quizSelectedId={quizSelectedId}
+                  experiment={expState}
+                  onExperimentAction={handleExperimentAction}
                 />
+              }
+              experimentSlot={
+                hasStageExperiment ? (
+                  <StageExperimentBar
+                    stepId={step.id}
+                    beatIndex={safeBeatIndex}
+                    onSelectBeat={setBeatIndex}
+                    exp={expState}
+                    setExp={setExpState}
+                  />
+                ) : undefined
               }
             />
           )}

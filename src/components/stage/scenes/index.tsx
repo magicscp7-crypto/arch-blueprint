@@ -3,13 +3,16 @@ import Module2Scene from './Module2Scene';
 import Module3Scene from './Module3Scene';
 import Module4Scene from './Module4Scene';
 import Module5Scene from './Module5Scene';
+import type { StageExperimentState } from '../experiments/types';
 
-interface StageSceneDirectorProps {
+export interface StageSceneDirectorProps {
   moduleId: string;
   stepId: string;
   beatIndex: number;
   onSelectBeat: (idx: number) => void;
   quizSelectedId?: string | null;
+  experiment?: StageExperimentState;
+  onExperimentAction?: (action: string, payload?: number) => void;
 }
 
 /** 统一舞台场景导演：按 moduleId 调度对应模块的 2.5D 等轴测 / 2D CAD SVG 动画场景 */

@@ -3,15 +3,21 @@ import {
   BarChart3,
   BookOpen,
   FileSpreadsheet,
+  Flame,
   Menu,
   Moon,
   Search,
   Shuffle,
+  Sparkles,
   Sun,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { useTheme } from '../../hooks/useTheme';
 import { useLanguage, type LanguageMode } from '../../hooks/useLanguage';
 import { useProgress } from '../../hooks/useProgress';
+import { getRankStatus } from '../../data/gamification';
+import { playPop } from '../../utils/sound';
 
 interface NavbarProps {
   onOpenDrawer: () => void;
@@ -28,8 +34,9 @@ const LANG_OPTIONS: { id: LanguageMode; label: string; title: string }[] = [
 export default function Navbar({ onOpenDrawer, onOpenSearch }: NavbarProps) {
   const { theme, toggleTheme } = useTheme();
   const { lang, setLang } = useLanguage();
-  const { progress } = useProgress();
+  const { progress, toggleSound } = useProgress();
   const location = useLocation();
+  const rank = getRankStatus(progress.xp);
 
   const resumeTo = progress.lastVisited
     ? `/module/${progress.lastVisited.moduleId}/step/${progress.lastVisited.stepIndex}`
@@ -131,13 +138,46 @@ export default function Navbar({ onOpenDrawer, onOpenSearch }: NavbarProps) {
           })}
         </nav>
 
-        {/* 右侧：搜索 + 三档双语 + 亮暗切换 */}
+        {/* 右侧：XP段位HUD + 搜索 + 音效 + 三档双语 + 亮暗切换 */}
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          {/* 紧凑蓝图 HUD：等级 + XP + 连胜 */}
+          <Link
+            to="/progress"
+            title={
+              lang === 'zh'
+                ? `Lv.${rank.current.level} ${rank.current.titleZh} · 点击查看勋章与闯关地图`
+                : `Lv.${rank.current.level} ${rank.current.titleEn} · Open Quest Map`
+            }
+            className="hidden items-center gap-2 rounded-lg border border-bp-border bg-bp-surface-alt/75 px-2.5 py-1 transition-colors hover:border-sky-500/50 md:flex"
+          >
+            <div className="flex items-center gap-1 font-mono text-[10px] font-bold text-sky-700 dark:text-sky-400">
+              <Sparkles className="h-3 w-3 text-amber-500" />
+              <span>LV.{rank.current.level}</span>
+            </div>
+            <div className="w-14">
+              <div className="flex items-center justify-between font-mono text-[9px] font-bold text-bp-ink">
+                <span>{progress.xp} XP</span>
+              </div>
+              <div className="mt-0.5 h-1 overflow-hidden rounded-full bg-bp-border">
+                <div
+                  className="h-full rounded-full bg-sky-500 transition-all duration-300"
+                  style={{ width: `${rank.progressPct}%` }}
+                />
+              </div>
+            </div>
+            {progress.streak > 0 && (
+              <span className="inline-flex items-center gap-0.5 rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] font-extrabold text-amber-600 dark:text-amber-400">
+                <Flame className="h-3 w-3" />
+                {progress.streak}
+              </span>
+            )}
+          </Link>
+
           <button
             type="button"
             onClick={onOpenSearch}
             aria-label="Search topics"
-            className="inline-flex h-8 items-center gap-2 rounded-lg border border-bp-border bg-bp-surface-alt/70 px-2 text-xs text-bp-muted transition-colors hover:border-sky-500/50 hover:text-bp-ink sm:h-9 sm:px-2.5 lg:w-48"
+            className="inline-flex h-8 items-center gap-2 rounded-lg border border-bp-border bg-bp-surface-alt/70 px-2 text-xs text-bp-muted transition-colors hover:border-sky-500/50 hover:text-bp-ink sm:h-9 sm:px-2.5 lg:w-44"
           >
             <Search className="h-3.5 w-3.5 shrink-0" />
             <span className="hidden flex-1 truncate text-left lg:inline">
@@ -146,6 +186,29 @@ export default function Navbar({ onOpenDrawer, onOpenSearch }: NavbarProps) {
             <kbd className="hidden rounded border border-bp-border bg-bp-surface px-1 py-0.5 font-mono text-[10px] text-bp-subtle lg:inline">
               ⌘K
             </kbd>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              toggleSound();
+              if (!progress.soundEnabled) {
+                window.setTimeout(() => playPop(), 30);
+              }
+            }}
+            aria-label={progress.soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+            title={
+              progress.soundEnabled
+                ? lang === 'zh'
+                  ? '音效已开启（点击静音）'
+                  : 'Sound ON (click to mute)'
+                : lang === 'zh'
+                  ? '音效已静音（点击开启）'
+                  : 'Sound OFF (click to enable)'
+            }
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-bp-border text-bp-muted transition-colors hover:border-sky-500/50 hover:bg-bp-surface-alt hover:text-sky-600 dark:hover:text-sky-400 sm:h-9 sm:w-9"
+          >
+            {progress.soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4 opacity-60" />}
           </button>
 
           {/* 移动端紧凑循环切换按钮 */}

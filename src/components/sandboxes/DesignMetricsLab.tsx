@@ -6,6 +6,8 @@ import {
   calculateCohesion,
   type ClassDesign,
 } from '../../engine/metrics';
+import SandboxMissionBar from '../gamification/SandboxMissionBar';
+import { playPop } from '../../utils/sound';
 
 type ClassHost = 'om' | 'pp';
 
@@ -73,6 +75,7 @@ export default function DesignMetricsLab() {
   const optimal = omCbo === 0 && ppCbo === 0 && omCohesion >= 70 && ppCohesion >= 70;
 
   const moveMethod = (methodName: string) => {
+    playPop();
     setLocations((prev) => ({
       ...prev,
       [methodName]: prev[methodName] === 'om' ? 'pp' : 'om',
@@ -161,6 +164,27 @@ export default function DesignMetricsLab() {
 
   return (
     <div className="space-y-4">
+      <SandboxMissionBar
+        sandboxId="design-metrics-lab"
+        briefEn="Move misplaced payment methods out of OrderManager so every method lives beside the fields it actually uses!"
+        briefZh="把放错位置的支付方法迁移到 PaymentProcessor，让每个方法都和它操作的字段住在一起，达成高内聚低耦合！"
+        missions={[
+          {
+            id: 'zero-cbo',
+            titleEn: 'Eliminate external coupling (CBO = 0)',
+            titleZh: '消除全部类间耦合（双类 CBO = 0）',
+            achieved: omCbo === 0 && ppCbo === 0,
+            xp: 25,
+          },
+          {
+            id: 'optimal-refactor',
+            titleEn: 'Both classes Cohesion ≥ 70%',
+            titleZh: '双类内聚度均 ≥ 70% 完美重构',
+            achieved: optimal,
+            xp: 35,
+          },
+        ]}
+      />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
           Goal: reach <strong>CBO = 0</strong> on both classes and cohesion ≥ 70% — methods should

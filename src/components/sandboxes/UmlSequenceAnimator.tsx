@@ -10,6 +10,7 @@ import {
   ZapOff,
 } from 'lucide-react';
 import { useLanguage } from '../../hooks/useLanguage';
+import SandboxMissionBar from '../gamification/SandboxMissionBar';
 
 type OrderState = 'IDLE' | 'PENDING' | 'AUTHORIZED' | 'PAID' | 'TIMEOUT' | 'FAILED';
 
@@ -156,6 +157,27 @@ export default function UmlSequenceAnimator() {
 
   return (
     <div className="space-y-4">
+      <SandboxMissionBar
+        sandboxId="uml-sequence-animator"
+        briefEn="Run the happy checkout sequence to PAID, then inject a payment timeout to trace how the state machine fails safely."
+        briefZh="先跑通正常结账时序直到订单状态抵达 PAID，再注入支付超时故障，追踪系统如何演进到 TIMEOUT → FAILED。"
+        missions={[
+          {
+            id: 'happy-paid',
+            titleEn: 'Reach PAID in normal flow',
+            titleZh: '正常流程跑通至 PAID 状态',
+            achieved: !timeoutMode && orderState === 'PAID',
+            xp: 25,
+          },
+          {
+            id: 'trace-timeout',
+            titleEn: 'Inject timeout & reach FAILED',
+            titleZh: '注入超时并追踪至 FAILED',
+            achieved: timeoutMode && orderState === 'FAILED',
+            xp: 35,
+          },
+        ]}
+      />
       {/* 控制条 */}
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex flex-wrap gap-2">

@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import Navbar from './Navbar';
 import CourseDrawer from './CourseDrawer';
 import SearchModal from './SearchModal';
+import RewardFeedbackLayer from '../gamification/RewardFeedbackLayer';
 
 interface AppShellProps {
   /** 宽屏双栏工作台（学习页）vs 标准内容容器（速查/练习/进度页） */
@@ -43,6 +44,7 @@ export default function AppShell({ wide = false, children }: AppShellProps) {
 
       <CourseDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
       <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <RewardFeedbackLayer />
     </div>
   );
 }

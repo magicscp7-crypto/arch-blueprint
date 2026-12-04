@@ -1,10 +1,13 @@
 import { IsoBox, IsoFlowLine } from '../IsoPrimitives';
+import type { StageExperimentState } from '../experiments/types';
 
 interface Module4SceneProps {
   stepId: string;
   beatIndex: number;
   onSelectBeat: (idx: number) => void;
   quizSelectedId?: string | null;
+  experiment?: StageExperimentState;
+  onExperimentAction?: (action: string, payload?: number) => void;
 }
 
 /** Module 4 持久化 2.5D 质量属性、ATAM 效用树与人性化 HCI 对比舞台 */
@@ -13,6 +16,7 @@ export default function Module4Scene({
   beatIndex,
   onSelectBeat,
   quizSelectedId,
+  experiment,
 }: Module4SceneProps) {
   // Step 1: Quality Models
   if (stepId === 'm4-quality-attributes') {
@@ -106,16 +110,54 @@ export default function Module4Scene({
     );
   }
 
-  // Step 4 & Quiz 2: ATAM
+  // Step 4 & Quiz 2: ATAM (+ Live Sensitivity & Trade-off Levers)
   if (stepId === 'm4-atam' || stepId === 'm4-quiz-atam') {
     const isTradeoff = stepId === 'm4-quiz-atam' || beatIndex === 2;
     if (isTradeoff) {
       const verified = stepId !== 'm4-quiz-atam' || quizSelectedId === 'b';
+      const enc = experiment?.atamEncryption ?? 35;
+      const rep = experiment?.atamReplicas ?? 2;
+      const secGain = Math.round(enc * 0.75);
+      const perfDrop = Math.round(enc * 0.52);
+      const isHotTradeoff = stepId === 'm4-atam' && (enc >= 75 || rep >= 4);
       return (
         <g>
-          <IsoBox cx={200} cy={165} rx={98} ry={38} depth={22} tone="emerald" active={verified} badge="SECURITY +25" label="E2E Encryption" sublabel="Hardened Defense ↑" />
-          <IsoBox cx={560} cy={285} rx={104} ry={38} depth={22} tone="rose" active={verified} badge="PERF −7.5" label="Effective Perf" sublabel="Latency Penalty ↓" />
-          <IsoBox cx={380} cy={225} rx={86} ry={34} depth={20} tone="amber" active={verified} badge="ATAM" label="Tradeoff Point" sublabel="Opposite Effects" />
+          <IsoBox
+            cx={200}
+            cy={165 - Math.round((enc - 35) * 0.35)}
+            rx={98}
+            ry={38}
+            depth={22}
+            tone="emerald"
+            active={verified}
+            badge={`SECURITY +${secGain}`}
+            label="E2E Encryption"
+            sublabel={`Level ${enc}% · ${rep}x Replicas`}
+          />
+          <IsoBox
+            cx={560}
+            cy={275 + Math.round((enc - 35) * 0.35)}
+            rx={104}
+            ry={38}
+            depth={22}
+            tone={perfDrop >= 35 ? 'rose' : 'amber'}
+            active={verified}
+            badge={`PERF −${perfDrop}`}
+            label="Effective Perf"
+            sublabel={perfDrop >= 35 ? 'High Latency Penalty ↓' : 'Moderate Overhead'}
+          />
+          <IsoBox
+            cx={380}
+            cy={225}
+            rx={92}
+            ry={36}
+            depth={20}
+            tone={isHotTradeoff ? 'rose' : 'amber'}
+            active={verified}
+            badge={isHotTradeoff ? '🔥 TRADE-OFF!' : 'ATAM'}
+            label="Tradeoff Point"
+            sublabel={isHotTradeoff ? 'Critical Opposing Force' : 'Opposite Effects'}
+          />
           <IsoFlowLine x1={295} y1={190} x2={315} y2={205} tone="emerald" />
           <IsoFlowLine x1={445} y1={245} x2={475} y2={260} tone="rose" />
         </g>

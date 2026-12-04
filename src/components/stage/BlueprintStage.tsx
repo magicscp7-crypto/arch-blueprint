@@ -21,6 +21,8 @@ interface BlueprintStageProps {
   svgContent?: ReactNode;
   /** Optional HTML/interactive overlay or custom stage body (used by rich sandboxes if needed) */
   customContent?: ReactNode;
+  /** Optional interactive micro-experiment playbar rendered between stage canvas and sub-beat tabs */
+  experimentSlot?: ReactNode;
 }
 
 /**
@@ -38,6 +40,7 @@ export default function BlueprintStage({
   onSelectBeat,
   svgContent,
   customContent,
+  experimentSlot,
 }: BlueprintStageProps) {
   const { lang } = useLanguage();
   const rawTag = stageTag ?? (mode === 'isometric' ? 'ISO 30° // BLUEPRINT STAGE' : 'ORTHO CAD // UML 2.5');
@@ -221,6 +224,9 @@ export default function BlueprintStage({
           <div className="p-4 sm:p-5">{customContent}</div>
         )}
       </div>
+
+      {/* 概念舞台可玩化微实验控制台 */}
+      {experimentSlot}
 
       {/* 舞台底部 Sub-beat 分镜胶囊栏 */}
       {subBeats && subBeats.length > 1 && onSelectBeat && (

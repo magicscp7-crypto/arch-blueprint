@@ -1,10 +1,13 @@
 import { CadArrow, CadNode } from '../CadPrimitives';
+import type { StageExperimentState } from '../experiments/types';
 
 interface Module3SceneProps {
   stepId: string;
   beatIndex: number;
   onSelectBeat: (idx: number) => void;
   quizSelectedId?: string | null;
+  experiment?: StageExperimentState;
+  onExperimentAction?: (action: string, payload?: number) => void;
 }
 
 /** Module 3 持久化 2D 正交 CAD / UML 工程蓝图导演（严格保留考试规范符号） */
@@ -13,6 +16,7 @@ export default function Module3Scene({
   beatIndex,
   onSelectBeat,
   quizSelectedId,
+  experiment,
 }: Module3SceneProps) {
   // Step 1: Design Fundamentals & Process
   if (stepId === 'm3-design-fundamentals') {
@@ -176,17 +180,64 @@ export default function Module3Scene({
     );
   }
 
-  // Step 6: Distributed Issues & Reviews
+  // Step 6: Distributed Issues & Reviews (+ Interactive Chaos Lab)
   if (stepId === 'm3-distributed-issues') {
     if (beatIndex === 0) {
+      const latency = Boolean(experiment?.distLatency);
+      const partition = Boolean(experiment?.distPartition);
       return (
         <g>
-          <CadNode x={70} y={150} w={180} h={135} title="KL Branch CRS" stereotype="<<node 1>>" lines={['Local Clients', 'Branch Inventory']} tone="primary" active />
-          <CadNode x={295} y={150} w={170} h={135} title="ORB Middleware" stereotype="<<network>>" lines={['Message Routing', 'Fault Retry & Sync']} tone="amber" active />
-          <CadNode x={510} y={150} w={180} h={135} title="Johor Branch CRS" stereotype="<<node 2>>" lines={['Local Clients', 'Branch Inventory']} tone="emerald" active />
-          <CadArrow x1={250} y1={198} x2={295} y2={198} tone="primary" animated />
-          <CadArrow x1={465} y1={198} x2={510} y2={198} tone="emerald" animated />
-          <CadArrow x1={510} y1={242} x2={250} y2={242} tone="amber" dashed label="Fault-Tolerant Reply" />
+          <CadNode
+            x={70}
+            y={150}
+            w={180}
+            h={135}
+            title="KL Branch CRS"
+            stereotype={partition ? '<<PARTITION A>>' : '<<node 1>>'}
+            lines={partition ? ['Local Writes Only', 'Sync Queue: 14 pending'] : ['Local Clients', 'Branch Inventory']}
+            tone={partition ? 'amber' : 'primary'}
+            active
+          />
+          <CadNode
+            x={295}
+            y={150}
+            w={170}
+            h={135}
+            title="ORB Middleware"
+            stereotype={partition ? '<<LINK SEVERED>>' : latency ? '<<RTT 320ms!>>' : '<<network>>'}
+            lines={
+              partition
+                ? ['✗ Cross-city Drop', 'Retry Backoff Active']
+                : latency
+                  ? ['High Latency Warning', 'Circuit Breaker Armed']
+                  : ['Message Routing', 'Fault Retry & Sync']
+            }
+            tone={partition ? 'rose' : latency ? 'amber' : 'amber'}
+            active
+          />
+          <CadNode
+            x={510}
+            y={150}
+            w={180}
+            h={135}
+            title="Johor Branch CRS"
+            stereotype={partition ? '<<PARTITION B>>' : '<<node 2>>'}
+            lines={partition ? ['Stale Inventory Risk', 'CAP Trade-off Active'] : ['Local Clients', 'Branch Inventory']}
+            tone={partition ? 'rose' : 'emerald'}
+            active
+          />
+          <CadArrow x1={250} y1={198} x2={295} y2={198} tone={partition ? 'rose' : latency ? 'amber' : 'primary'} dashed={partition} animated={!partition} />
+          <CadArrow x1={465} y1={198} x2={510} y2={198} tone={partition ? 'rose' : latency ? 'amber' : 'emerald'} dashed={partition} animated={!partition} />
+          <CadArrow
+            x1={510}
+            y1={242}
+            x2={250}
+            y2={242}
+            tone={partition ? 'rose' : 'amber'}
+            dashed
+            animated={!partition}
+            label={partition ? '✗ Split-Brain Timeout' : latency ? 'Slow Reply (320ms)' : 'Fault-Tolerant Reply'}
+          />
         </g>
       );
     }

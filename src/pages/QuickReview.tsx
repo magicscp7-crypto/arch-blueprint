@@ -10,6 +10,7 @@ import {
   Shuffle,
   Trophy,
   XCircle,
+  Zap,
 } from 'lucide-react';
 import { modules } from '../data/courses';
 import type { LessonStep } from '../data/schema';
@@ -18,10 +19,11 @@ import { useLanguage } from '../hooks/useLanguage';
 import AppShell from '../components/layout/AppShell';
 import QuizCard from '../components/lesson/QuizCard';
 import AnkiExportModal from '../components/lesson/AnkiExportModal';
+import SpeedMatchGame from '../components/gamification/SpeedMatchGame';
 
 const QUESTION_COUNT = 5;
 
-type PracticeMode = 'quiz' | 'flashcards';
+type PracticeMode = 'quiz' | 'flashcards' | 'speed-match';
 
 interface PooledQuestion {
   step: LessonStep;
@@ -141,6 +143,19 @@ export default function QuickReview() {
             <Layers className="h-3.5 w-3.5" />
             {lang === 'zh' ? `闪卡翻转抽认 (${deck.length})` : `3D Flashcards (${deck.length})`}
           </button>
+          <button
+            type="button"
+            onClick={() => setMode('speed-match')}
+            className={[
+              'inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition-colors',
+              mode === 'speed-match'
+                ? 'bg-sky-600 text-white dark:bg-sky-500 dark:text-slate-950'
+                : 'text-bp-muted hover:text-bp-ink',
+            ].join(' ')}
+          >
+            <Zap className="h-3.5 w-3.5 text-amber-500" />
+            {lang === 'zh' ? '60秒速配冲刺' : 'Speed Match (60s)'}
+          </button>
         </div>
 
         <button
@@ -152,6 +167,9 @@ export default function QuickReview() {
           Export Anki
         </button>
       </div>
+
+      {/* 模式 C：60 秒架构速配冲刺 */}
+      {mode === 'speed-match' && <SpeedMatchGame />}
 
       {/* 模式 A：5 题测验冲刺 */}
       {mode === 'quiz' && (

@@ -1,19 +1,24 @@
 import { motion } from 'framer-motion';
 import { IsoBox, IsoFlowLine } from '../IsoPrimitives';
+import type { StageExperimentState } from '../experiments/types';
 
 interface Module1SceneProps {
   stepId: string;
   beatIndex: number;
   onSelectBeat: (idx: number) => void;
   quizSelectedId?: string | null;
+  experiment?: StageExperimentState;
+  onExperimentAction?: (action: string, payload?: number) => void;
 }
 
-/** Module 1 持久化 2.5D 等轴测蓝图导演（覆盖全部 8 步，含可点击等轴测建筑块） */
+/** Module 1 持久化 2.5D 等轴测蓝图导演（覆盖全部 8 步，含可点击等轴测建筑块与互动微实验） */
 export default function Module1Scene({
   stepId,
   beatIndex,
   onSelectBeat,
   quizSelectedId,
+  experiment,
+  onExperimentAction,
 }: Module1SceneProps) {
   // Step 1: What Is Software Architecture?
   if (stepId === 'm1-what-is-architecture') {
@@ -163,7 +168,7 @@ export default function Module1Scene({
     );
   }
 
-  // Step 3: Why Is Architecture Important? (Blast Radius comparison)
+  // Step 3: Why Is Architecture Important? (Interactive Blast Radius Chaos Lab)
   if (stepId === 'm1-why-important') {
     const modular = beatIndex === 1;
     const nodes = [
@@ -174,6 +179,10 @@ export default function Module1Scene({
       { cx: 380, cy: 330, label: 'Notify' },
       { cx: 530, cy: 295, label: 'DB Core' },
     ];
+    const targetIdx = experiment?.blastNodeIdx ?? 1;
+    const targetNode = nodes[targetIdx] ?? nodes[1];
+    const hasDetonated = experiment?.blastNodeIdx !== null && experiment?.blastNodeIdx !== undefined;
+
     return (
       <g>
         {!modular ? (
@@ -185,28 +194,44 @@ export default function Module1Scene({
             <IsoFlowLine x1={530} y1={145} x2={230} y2={295} tone="rose" dashed />
             <IsoFlowLine x1={230} y1={295} x2={380} y2={330} tone="rose" />
             <IsoFlowLine x1={380} y1={330} x2={530} y2={295} tone="rose" />
+            {/* Shockwave expanding ring on detonation */}
+            {hasDetonated && (
+              <motion.circle
+                key={`shock-${targetIdx}`}
+                cx={targetNode.cx}
+                cy={targetNode.cy}
+                fill="rgba(225,29,72,0.12)"
+                stroke="#e11d48"
+                strokeWidth="2.5"
+                initial={{ r: 22, opacity: 0.95 }}
+                animate={{ r: 215, opacity: 0 }}
+                transition={{ duration: 0.9, ease: 'easeOut' }}
+              />
+            )}
           </g>
         ) : (
           <g>
-            {/* Clean boundary ring around Billing */}
+            {/* Clean boundary shield around clicked target */}
             <motion.ellipse
-              cx={380}
-              cy={125}
+              key={`shield-${targetIdx}`}
+              cx={targetNode.cx}
+              cy={targetNode.cy + 10}
               rx={95}
               ry={46}
-              fill="rgba(5,150,105,0.08)"
+              fill="rgba(5,150,105,0.10)"
               stroke="#059669"
-              strokeWidth="1.8"
+              strokeWidth="2"
               strokeDasharray="6 4"
-              initial={{ scale: 0.9, opacity: 0 }}
+              initial={{ scale: 0.82, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 22 }}
             />
             <IsoFlowLine x1={380} y1={160} x2={380} y2={295} tone="primary" dashed label="Clean Interface" />
           </g>
         )}
 
         {nodes.map((n, i) => {
-          const isChanged = i === 1;
+          const isChanged = i === targetIdx;
           return (
             <IsoBox
               key={n.label}
@@ -218,9 +243,19 @@ export default function Module1Scene({
               tone={!modular ? 'rose' : isChanged ? 'amber' : 'emerald'}
               active={!modular || isChanged}
               dimmed={modular && !isChanged}
-              badge={isChanged ? 'CHANGE' : !modular ? 'RIPPLE!' : undefined}
+              badge={
+                isChanged
+                  ? hasDetonated
+                    ? '💣 CHANGED'
+                    : 'CHANGE'
+                  : !modular
+                    ? 'RIPPLE!'
+                    : hasDetonated
+                      ? 'SAFE ✓'
+                      : undefined
+              }
               label={n.label}
-              onClick={() => onSelectBeat(modular ? 0 : 1)}
+              onClick={() => onExperimentAction?.('blast-node', i)}
             />
           );
         })}
@@ -228,10 +263,25 @@ export default function Module1Scene({
     );
   }
 
-  // Step 4: 4+1 View Model (+ Quiz 2 verification)
+  // Step 4: 4+1 View Model (+ Quiz 2 verification + Dispatch Challenge)
   if (stepId === 'm1-four-plus-one' || stepId === 'm1-quiz-views') {
     const isQuiz = stepId === 'm1-quiz-views';
-    const focus = isQuiz ? (quizSelectedId === 'b' ? 4 : -1) : beatIndex;
+    const isDispatch = !isQuiz && Boolean(experiment?.dispatchActive && !experiment?.dispatchDone);
+    const focus = isQuiz
+      ? quizSelectedId === 'b'
+        ? 4
+        : -1
+      : isDispatch
+        ? -1
+        : beatIndex;
+    const handleBoxClick = (idx: number) => {
+      if (isQuiz) return;
+      if (isDispatch) {
+        onExperimentAction?.('dispatch-pick', idx);
+      } else {
+        onSelectBeat(idx);
+      }
+    };
     return (
       <g>
         {/* Connectors from +1 center to all 4 views */}
@@ -247,12 +297,12 @@ export default function Module1Scene({
           ry={38}
           depth={20}
           tone="primary"
-          active={focus === 0}
+          active={focus === 0 || isDispatch}
           dimmed={focus >= 0 && focus !== 0 && focus !== 4}
           badge="LOGICAL"
           label="Logical View"
           sublabel="Classes · Objects"
-          onClick={() => !isQuiz && onSelectBeat(0)}
+          onClick={() => handleBoxClick(0)}
         />
         <IsoBox
           cx={575}
@@ -261,12 +311,12 @@ export default function Module1Scene({
           ry={38}
           depth={20}
           tone="emerald"
-          active={focus === 1}
+          active={focus === 1 || isDispatch}
           dimmed={focus >= 0 && focus !== 1 && focus !== 4}
           badge="PROCESS"
           label="Process View"
           sublabel="Concurrency · Sync"
-          onClick={() => !isQuiz && onSelectBeat(1)}
+          onClick={() => handleBoxClick(1)}
         />
         <IsoBox
           cx={185}
@@ -275,12 +325,12 @@ export default function Module1Scene({
           ry={38}
           depth={20}
           tone="primary"
-          active={focus === 2}
+          active={focus === 2 || isDispatch}
           dimmed={focus >= 0 && focus !== 2 && focus !== 4}
           badge="DEV"
           label="Development View"
           sublabel="Packages · Libs"
-          onClick={() => !isQuiz && onSelectBeat(2)}
+          onClick={() => handleBoxClick(2)}
         />
         <IsoBox
           cx={575}
@@ -289,12 +339,12 @@ export default function Module1Scene({
           ry={38}
           depth={20}
           tone="rose"
-          active={focus === 3}
+          active={focus === 3 || isDispatch}
           dimmed={focus >= 0 && focus !== 3 && focus !== 4}
           badge="PHYSICAL"
           label="Physical View"
           sublabel="Hardware · Nodes"
-          onClick={() => !isQuiz && onSelectBeat(3)}
+          onClick={() => handleBoxClick(3)}
         />
         <IsoBox
           cx={380}
@@ -303,12 +353,12 @@ export default function Module1Scene({
           ry={42}
           depth={28}
           tone="amber"
-          active={focus === 4}
+          active={focus === 4 || isDispatch}
           dimmed={focus >= 0 && focus !== 4}
           badge="+1 GLUE"
           label="Use Case View"
           sublabel="Scenarios tie all 4"
-          onClick={() => !isQuiz && onSelectBeat(4)}
+          onClick={() => handleBoxClick(4)}
         />
       </g>
     );

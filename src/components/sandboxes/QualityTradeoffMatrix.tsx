@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
 import { useLanguage } from '../../hooks/useLanguage';
+import SandboxMissionBar from '../gamification/SandboxMissionBar';
 
 type Attribute = 'security' | 'performance' | 'availability' | 'modifiability';
 
@@ -74,8 +75,31 @@ export default function QualityTradeoffMatrix() {
   const reset = () =>
     setAlloc({ security: 20, performance: 30, availability: 20, modifiability: 30 });
 
+  const passedCount = scenarios.filter((s) => s.pass).length;
+
   return (
     <div className="space-y-4">
+      <SandboxMissionBar
+        sandboxId="quality-tradeoff-matrix"
+        briefEn="Balance your 100-point ATAM budget under real negative trade-offs until all 3 stress-test scenarios turn green!"
+        briefZh="在 100 点 ATAM 预算与负相关惩罚下反复微调滑块，挑战同时扛住全部 3 项极端压力测试！"
+        missions={[
+          {
+            id: 'pass-two',
+            titleEn: 'Survive any 2 stress tests',
+            titleZh: '同时通过任意 2 项压力测试',
+            achieved: passedCount >= 2,
+            xp: 25,
+          },
+          {
+            id: 'pass-all-three',
+            titleEn: 'Survive ALL 3 scenarios!',
+            titleZh: '终极挑战：3 项压测全绿通关！',
+            achieved: passedCount === 3,
+            xp: 45,
+          },
+        ]}
+      />
       {/* 预算面板 */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">

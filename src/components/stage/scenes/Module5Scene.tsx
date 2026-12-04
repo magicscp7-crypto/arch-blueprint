@@ -1,10 +1,13 @@
 import { CadArrow, CadNode } from '../CadPrimitives';
+import type { StageExperimentState } from '../experiments/types';
 
 interface Module5SceneProps {
   stepId: string;
   beatIndex: number;
   onSelectBeat: (idx: number) => void;
   quizSelectedId?: string | null;
+  experiment?: StageExperimentState;
+  onExperimentAction?: (action: string, payload?: number) => void;
 }
 
 /** Module 5 持久化 2D 正交 CAD / UML 与 DSM 方阵蓝图导演 */
@@ -13,6 +16,8 @@ export default function Module5Scene({
   beatIndex,
   onSelectBeat,
   quizSelectedId,
+  experiment,
+  onExperimentAction,
 }: Module5SceneProps) {
   // Step 1: Static Notations (Class / Package / Comp+Deploy / DSM)
   if (stepId === 'm5-static-notations') {
@@ -111,9 +116,10 @@ export default function Module5Scene({
     );
   }
 
-  // Step 2: Dynamic Notations
+  // Step 2: Dynamic Notations (+ Interactive UML Diagram Picker Challenge)
   if (stepId === 'm5-dynamic-notations') {
-    if (beatIndex === 2) {
+    const isChallenge = Boolean(experiment?.umlChallengeActive && !experiment?.umlChallengeDone);
+    if (beatIndex === 2 && !isChallenge) {
       // State Machine
       return (
         <g>
@@ -147,12 +153,18 @@ export default function Module5Scene({
             w={280}
             h={112}
             title={it.title}
-            stereotype="<<behavioral>>"
+            stereotype={isChallenge ? '<<click to pick>>' : '<<behavioral>>'}
             lines={[it.sub]}
             tone={it.tone}
-            active={beatIndex === idx}
-            dimmed={beatIndex !== idx}
-            onClick={() => onSelectBeat(idx)}
+            active={isChallenge || beatIndex === idx}
+            dimmed={!isChallenge && beatIndex !== idx}
+            onClick={() => {
+              if (isChallenge) {
+                onExperimentAction?.('uml-pick', idx);
+              } else {
+                onSelectBeat(idx);
+              }
+            }}
           />
         ))}
       </g>

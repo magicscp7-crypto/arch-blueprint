@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, ArrowDown, Check, RotateCcw, X } from 'lucide-react';
 import { useLanguage } from '../../hooks/useLanguage';
+import SandboxMissionBar from '../gamification/SandboxMissionBar';
+import { playError, playPop } from '../../utils/sound';
 
 type LayerMode = 'closed' | 'open';
 
@@ -112,6 +114,11 @@ export default function LayeredDependencyLab() {
       return;
     }
     const result = judge(source, index, mode, connections);
+    if (result.verdict === 'violation') {
+      playError();
+    } else {
+      playPop();
+    }
     setJudgement(result);
     setConnections((prev) => [...prev, { from: source, to: index, verdict: result.verdict }]);
     setSource(null);
@@ -123,8 +130,43 @@ export default function LayeredDependencyLab() {
     setJudgement(null);
   };
 
+  const hasCleanChain =
+    connections.some((c) => c.from === 0 && c.to === 1 && c.verdict === 'ok') &&
+    connections.some((c) => c.from === 1 && c.to === 2 && c.verdict === 'ok') &&
+    connections.some((c) => c.from === 2 && c.to === 3 && c.verdict === 'ok');
+  const hasTriggeredViolation = connections.some((c) => c.verdict === 'violation');
+  const hasOpenSkip = connections.some((c) => c.verdict === 'skip');
+
   return (
     <div className="space-y-4">
+      <SandboxMissionBar
+        sandboxId="layered-dependency"
+        briefEn="Build a clean 4-layer downward chain, test a forbidden jump in Closed mode, then unlock a shortcut in Open mode."
+        briefZh="先在封闭模式下搭建完整的 4 层合法向下调用链，再故意触发一次违规拦截，最后切到开放模式体验跨层快捷通道！"
+        missions={[
+          {
+            id: 'clean-chain',
+            titleEn: 'Wire 0→1→2→3 legal chain',
+            titleZh: '搭建 0→1→2→3 完整合法链',
+            achieved: hasCleanChain,
+            xp: 30,
+          },
+          {
+            id: 'catch-violation',
+            titleEn: 'Trigger a Closed violation',
+            titleZh: '触发 1 次违规依赖拦截',
+            achieved: hasTriggeredViolation,
+            xp: 25,
+          },
+          {
+            id: 'open-skip',
+            titleEn: 'Allow skip-layer in Open mode',
+            titleZh: '在 Open 模式建立跨层调用',
+            achieved: hasOpenSkip,
+            xp: 25,
+          },
+        ]}
+      />
       {/* 模式切换 + 重置 */}
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex rounded-lg border border-slate-200 p-1 dark:border-slate-700">

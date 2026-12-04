@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, CheckCircle2, HelpCircle, RotateCcw, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Flame, HelpCircle, RotateCcw, Sparkles, XCircle } from 'lucide-react';
 import type { LessonStep } from '../../data/schema';
 import { useProgress } from '../../hooks/useProgress';
 import { useLanguage } from '../../hooks/useLanguage';
@@ -34,7 +34,7 @@ export default function QuizCard({
   onAnswered,
 }: QuizCardProps) {
   const { quiz } = step;
-  const { recordQuizAnswer } = useProgress();
+  const { progress, recordQuizAnswer } = useProgress();
   const { lang } = useLanguage();
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -76,9 +76,18 @@ export default function QuizCard({
               : 'Knowledge Check'}
           </span>
         </div>
-        <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
-          VERIFY
-        </span>
+        <div className="flex items-center gap-1.5">
+          {progress.streak >= 2 && (
+            <span className="inline-flex items-center gap-0.5 rounded-md border border-amber-500/35 bg-amber-500/12 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-700 dark:text-amber-300">
+              <Flame className="h-3 w-3" />
+              {progress.streak}x
+            </span>
+          )}
+          <span className="inline-flex items-center gap-1 rounded-md border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300">
+            <Sparkles className="h-3 w-3" />
+            +20 XP
+          </span>
+        </div>
       </div>
 
       <h2 className="mt-2.5 text-base font-bold leading-snug text-bp-ink sm:text-lg">

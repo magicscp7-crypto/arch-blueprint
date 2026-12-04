@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { AlertTriangle, CheckCircle2, Info } from 'lucide-react';
 import { useLanguage } from '../../hooks/useLanguage';
+import SandboxMissionBar from '../gamification/SandboxMissionBar';
 
 type ArchStyle = 'layered-monolith' | 'microkernel' | 'event-driven' | 'microservices';
 
@@ -196,8 +197,40 @@ export default function ArchStyleSimulator() {
     changeFrequency: setChangeFrequency,
   };
 
+  const isStartupFit = teamSize <= 8 && trafficLoad <= 6 && style === 'layered-monolith';
+  const isScaleFit = teamSize >= 20 && trafficLoad >= 8 && style === 'microservices';
+  const isOverEngineered = diagnosis.title === 'Over-engineering Warning';
+
   return (
     <div className="space-y-4">
+      <SandboxMissionBar
+        sandboxId="arch-style-simulator"
+        briefEn="Match architecture styles to real team & traffic constraints—and witness Conway’s Law when a small team over-engineers."
+        briefZh="根据不同团队规模和流量负载匹配最优架构，并亲自踩一次“小团队强上微服务”的过度设计警报！"
+        missions={[
+          {
+            id: 'startup-fit',
+            titleEn: 'Pragmatic fit for ≤8 devs',
+            titleZh: '为 ≤8 人小团队选出务实架构',
+            achieved: isStartupFit,
+            xp: 25,
+          },
+          {
+            id: 'scale-fit',
+            titleEn: 'Scale ≥20 devs & load ≥8',
+            titleZh: '为 ≥20 人高并发选出扩容架构',
+            achieved: isScaleFit,
+            xp: 30,
+          },
+          {
+            id: 'over-engineer',
+            titleEn: 'Trigger Over-engineering alert',
+            titleZh: '触发一次过度设计红灯警报',
+            achieved: isOverEngineered,
+            xp: 25,
+          },
+        ]}
+      />
       {/* 架构切换 */}
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         {STYLE_OPTIONS.map((option) => (
